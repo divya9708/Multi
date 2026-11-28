@@ -1,124 +1,186 @@
 
-# Hospital Billing and Patient Classification System
+# Laboratory Chemical Inventory Validation
 
-CONSULTATION_CHARGE = 500
-DIAGNOSTIC_CHARGE = 1000
+# Hypothetical maximum quantity allowed per category (in litres)
+MAX_QUANTITY = {
+    "Flammable": 50,
+    "Acid": 20,
+    "Base": 20,
+    "Oxidizer": 10,
+    "General": 100
+}
 
-
-def calculate_bill(consultation, diagnostic, treatment):
-    total = consultation + diagnostic + treatment
-    return total
-
-
-def calculate_concession(total, age, income):
-    concession = 0
-
-    if age >= 60:
-        concession = concession + 10
-
-    if income <= 150000:
-        concession = concession + 15
-
-    if concession > 25:
-        concession = 25
-
-    discount = total * concession / 100
-    return discount
+# Hypothetical incompatible category combinations
+INCOMPATIBLE_PAIRS = [
+    ("Flammable", "Oxidizer"),
+    ("Acid", "Base"),
+    ("Acid", "Oxidizer")
+]
 
 
-def classify_patient(final_bill, amount_paid):
+# Function to check whether categories are incompatible
+def check_compatibility(category1, category2):
+    for pair in INCOMPATIBLE_PAIRS:
+        if ((category1 == pair[0] and category2 == pair[1]) or
+            (category1 == pair[1] and category2 == pair[0])):
+            return True
 
-    if amount_paid < 0:
-        return "Invalid Payment"
+    return False
 
-    if amount_paid > final_bill:
-        return "Invalid Payment"
 
-    if amount_paid == 0:
-        return "Unpaid"
+# Main program
+print("LABORATORY CHEMICAL INVENTORY VALIDATION")
 
-    elif amount_paid == final_bill:
-        return "Paid"
+inventory = []
+invalid_records = []
+
+number = int(input("Enter number of inventory records: "))
+
+# Accept inventory details
+for i in range(number):
+
+    print("\nEnter details for Record", i + 1)
+
+    name = input("Enter chemical name: ")
+
+    print("Storage Categories:")
+    print("1. Flammable")
+    print("2. Acid")
+    print("3. Base")
+    print("4. Oxidizer")
+    print("5. General")
+
+    choice = int(input("Enter category choice: "))
+
+    if choice == 1:
+        category = "Flammable"
+    elif choice == 2:
+        category = "Acid"
+    elif choice == 3:
+        category = "Base"
+    elif choice == 4:
+        category = "Oxidizer"
+    elif choice == 5:
+        category = "General"
+    else:
+        print("Invalid category. Record rejected.")
+        continue
+
+    quantity = float(input("Enter quantity in litres: "))
+    location = input("Enter storage location: ").strip().upper()
+
+    record = {
+        "name": name,
+        "category": category,
+        "quantity": quantity,
+        "location": location
+    }
+
+    inventory.append(record)
+
+
+# Validate individual quantities and categories
+print("\n========== QUANTITY VALIDATION ==========")
+
+for record in inventory:
+
+    if record["quantity"] <= 0:
+        print(record["name"], ": Invalid quantity")
+        invalid_records.append(record)
+
+    elif record["quantity"] > MAX_QUANTITY[record["category"]]:
+        print(record["name"], ": Maximum quantity exceeded")
+        invalid_records.append(record)
 
     else:
-        return "Partially Paid"
+        print(record["name"], ": Quantity within limit")
 
 
-def main():
+# Validate combined quantity per category and location
+print("\n========== CATEGORY LIMIT VALIDATION ==========")
 
-    print("HOSPITAL BILLING SYSTEM")
+checked_groups = []
 
-    name = input("Enter patient name: ")
-    patient_id = input("Enter patient ID: ")
+for record in inventory:
 
-    age = int(input("Enter patient age: "))
-    income = float(input("Enter annual family income: "))
+    group = (record["location"], record["category"])
 
-    print("\nEnter hospital charges")
+    if group not in checked_groups:
+        checked_groups.append(group)
 
-    consultation = float(input(
-        "Consultation charge (500): "
-    ))
+        total_quantity = 0
 
-    diagnostic = float(input(
-        "Diagnostic charge (1000): "
-    ))
+        for item in inventory:
+            if (item["location"] == record["location"] and
+                item["category"] == record["category"]):
+                if item["quantity"] > 0:
+                    total_quantity = total_quantity + item["quantity"]
 
-    treatment = float(input(
-        "Treatment charge: "
-    ))
+        limit = MAX_QUANTITY[record["category"]]
 
-    if age < 0 or income < 0:
-        print("Invalid patient details.")
-        return
-
-    if consultation < 0 or diagnostic < 0 or treatment < 0:
-        print("Invalid billing amount.")
-        return
-
-    total = calculate_bill(
-        consultation,
-        diagnostic,
-        treatment
-    )
-
-    discount = calculate_concession(
-        total,
-        age,
-        income
-    )
-
-    final_bill = total - discount
-
-    print("\nTotal Bill:", total)
-    print("Concession:", discount)
-    print("Final Bill:", final_bill)
-
-    amount_paid = float(input(
-        "\nEnter amount paid by patient: "
-    ))
-
-    status = classify_patient(
-        final_bill,
-        amount_paid
-    )
-
-    print("\n===== PATIENT BILL DETAILS =====")
-
-    print("Patient Name:", name)
-    print("Patient ID:", patient_id)
-    print("Total Bill:", total)
-    print("Concession:", discount)
-    print("Final Payable Amount:", final_bill)
-    print("Amount Paid:", amount_paid)
-
-    if status == "Invalid Payment":
-        print("Payment Status:", status)
-    else:
-        balance = final_bill - amount_paid
-        print("Payment Status:", status)
-        print("Remaining Balance:", balance)
+        if total_quantity > limit:
+            print(
+                "LIMIT EXCEEDED:",
+                record["category"],
+                "at", record["location"],
+                "| Total:", total_quantity,
+                "| Maximum:", limit
+            )
+        else:
+            print(
+                record["category"],
+                "at", record["location"],
+                "| Total:", total_quantity,
+                "| Within limit"
+            )
 
 
-if __name__ == "__main__":
-    main()
+# Check compatibility within the same storage location
+print("\n========== COMPATIBILITY VALIDATION ==========")
+
+compatibility_error = False
+
+for i in range(len(inventory)):
+
+    for j in range(i + 1, len(inventory)):
+
+        first = inventory[i]
+        second = inventory[j]
+
+        if first["location"] == second["location"]:
+
+            if check_compatibility(
+                first["category"],
+                second["category"]
+            ):
+
+                print(
+                    "INCOMPATIBLE:",
+                    first["name"],
+                    "and",
+                    second["name"],
+                    "at",
+                    first["location"]
+                )
+
+                compatibility_error = True
+
+if compatibility_error == False:
+    print("No incompatible combinations detected.")
+
+
+# Final report
+print("\n========== FINAL INVENTORY REPORT ==========")
+
+print("Total Inventory Records:", len(inventory))
+
+if len(invalid_records) == 0:
+    print("No individual quantity errors detected.")
+else:
+    print("Invalid Individual Records:")
+
+    for record in invalid_records:
+        print(record["name"], "-", record["category"])
+
+print("\nInventory validation completed.")
+print("Please review all flagged records before approving inventory.")
