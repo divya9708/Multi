@@ -4,10 +4,10 @@
 
 ### Student Details
 
-- **Name:** [Enter Your Name]
-- **Roll Number:** [Enter Your Roll Number]
-- **Branch:** [Enter Your Branch]
-- **Section:** [Enter Your Section]
+- **Name:** Divyanjali
+- **Roll Number:** N26V01A0228
+- **Branch:** CSE
+- **Section:** 3
 - **Subject:** Python Programming
 
 ---
