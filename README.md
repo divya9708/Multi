@@ -1,6 +1,6 @@
 # Laboratory Chemical Inventory Validation
 
-## Python Activity Based Learning – Case Study 04
+## Python Activity Based Learning – Case Study 8
 
 ### Student Details
 
